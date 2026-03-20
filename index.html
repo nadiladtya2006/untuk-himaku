@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notebooks - Jurnal Pribadi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030305;
+            --bg-card: rgba(10, 10, 18, 0.75);
+            --fg: #eae8e4;
+            --muted: #7a7a8c;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.15);
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-display {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* ==========================================
+           ANIMATED AURORA BACKGROUND
+           ========================================== */
+        #aurora-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #050510 0%, #0a0a1a 100%);
+        }
+
+        .aurora-layer {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, transparent 0%, transparent 40%);
+            animation: aurora-move 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.6;
+            mix-blend-mode: screen;
+        }
+
+        .aurora-layer-1 {
+            background: 
+                radial-gradient(ellipse 80% 50% at 20% 40%, rgba(120, 0, 255, 0.3), transparent 50%),
+                radial-gradient(ellipse 60% 80% at 60% 20%, rgba(0, 200, 255, 0.2), transparent 50%);
+            animation-duration: 25s;
+        }
+
+        .aurora-layer-2 {
+            background: 
+                radial-gradient(ellipse 70% 60% at 50% 60%, rgba(138, 43, 226, 0.25), transparent 50%),
+                radial-gradient(ellipse 50% 70% at 80% 80%, rgba(0, 100, 200, 0.2), transparent 50%);
+            animation-duration: 30s;
+            animation-delay: -5s;
+        }
+
+        .aurora-layer-3 {
+            background: 
+                radial-gradient(ellipse 90% 40% at 30% 80%, rgba(75, 0, 130, 0.2), transparent 50%);
+            animation-duration: 35s;
+            animation-delay: -10s;
+        }
+
+        @keyframes aurora-move {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(5%, 5%) rotate(2deg) scale(1.05); }
+            50% { transform: translate(-5%, 10%) rotate(-3deg) scale(1.1); }
+            75% { transform: translate(-10%, -5%) rotate(2deg) scale(1.05); }
+            100% { transform: translate(5%, -5%) rotate(0deg) scale(1); }
+        }
+
+        /* Stars Overlay */
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        /* ==========================================
+           UI COMPONENTS
+           ========================================== */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: var(--fg);
+            transition: all 0.3s ease;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(120, 0, 255, 0.5);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 15px rgba(120, 0, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, #b8962d 100%);
+            color: #000;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(138, 43, 226, 0.4);
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .note-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Modal System */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: scale(0.9) translateY(20px);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 101;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Utilities */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Aurora Background -->
+    <div id="aurora-container">
+        <div class="aurora-layer aurora-layer-1"></div>
+        <div class="aurora-layer aurora-layer-2"></div>
+        <div class="aurora-layer aurora-layer-3"></div>
+    </div>
+    
+    <!-- Stars -->
+    <div id="stars-container"></div>
+
+    <!-- Main App -->
+    <div id="app" class="relative z-10 min-h-screen">
+        
+        <!-- Login Screen -->
+        <div id="loginScreen" class="min-h-screen flex items-center justify-center p-6">
+            <div class="glass-card p-10 w-full max-w-md fade-in-up">
+                <div class="text-center mb-10">
+                    <h1 class="font-display text-5xl font-bold tracking-tight mb-3">Notebooks</h1>
+                    <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-purple-500 to-transparent mx-auto mb-3"></div>
+                    <p class="text-gray-400 text-sm">Catatan pribadi yang privat dan bermakna</p>
+                </div>
+
+                <div class="flex gap-2 mb-8 p-1 bg-black/40 rounded-2xl">
+                    <button class="tab-btn active flex-1 py-3 text-sm" data-tab="owner" onclick="switchTab('owner')">Owner</button>
+                    <button class="tab-btn flex-1 py-3 text-sm" data-tab="guest" onclick="switchTab('guest')">Teman</button>
+                </div>
+
+                <!-- Owner Login -->
+                <div id="ownerForm" class="space-y-5">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Username</label>
+                        <input type="text" id="username" class="input-field" placeholder="Masukkan username">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Password</label>
+                        <input type="password" id="password" class="input-field" placeholder="Masukkan password">
+                    </div>
+                    <button type="button" class="btn-primary w-full mt-6" onclick="handleOwnerLogin()">
+                        Masuk
+                    </button>
+                    <p id="loginError" class="text-red-400 text-sm text-center hidden">Username atau password salah</p>
+                </div>
+
+                <!-- Guest Access -->
+                <div id="guestForm" class="space-y-5 hidden">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Kode Akses</label>
+                        <input type="text" id="accessCode" class="input-field" placeholder="Masukkan kode berbagi">
+                    </div>
+                    <button type="button" class="btn-primary w-full mt-6" onclick="handleGuestAccess()">
+                        Akses Catatan
+                    </button>
+                    <p id="guestError" class="text-red-400 text-sm text-center hidden">Kode akses tidak valid</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboard" class="hidden">
+            <!-- Header -->
+            <header class="border-b border-white/5 backdrop-blur-xl sticky top-0 z-50 bg-black/30">
+                <div class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+                    <h1 class="font-display text-3xl font-bold">Notebooks</h1>
+                    <div class="flex items-center gap-3">
+                        <span id="userBadge" class="text-xs bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full hidden md:block"></span>
+                        <button class="btn-secondary text-sm py-2 px-4" onclick="handleLogout()">Keluar</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <main class="max-w-6xl mx-auto px-6 py-12">
+                <div class="mb-12 fade-in-up">
+                    <h2 class="font-display text-5xl md:text-6xl font-bold mb-4 leading-tight" id="greeting">Selamat Datang</h2>
+                    <p class="text-gray-400 text-lg">Ruang untuk menulis dan menyimpan momen berharga</p>
+                </div>
+
+                <!-- Owner Actions -->
+                <div id="ownerActions" class="flex flex-wrap gap-4 mb-12 fade-in-up" style="animation-delay: 0.1s">
+                    <button class="btn-primary flex items-center gap-2" onclick="openNewNoteModal()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Tulis Catatan Baru
+                    </button>
+                    <button class="btn-secondary flex items-center gap-2" onclick="openShareModal()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        Bagikan
+                    </button>
+                    <button class="btn-secondary flex items-center gap-2" onclick="exportData()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Export
+                    </button>
+                    <label class="btn-secondary flex items-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Import
+                        <input type="file" accept=".json" class="hidden" onchange="importData(event)">
+                    </label>
+                </div>
+
+                <!-- Notes Grid -->
+                <div class="mb-8 flex items-center justify-between fade-in-up" style="animation-delay: 0.2s">
+                    <h3 class="font-display text-2xl font-semibold">Catatan Terbaru</h3>
+                    <select id="filterMonth" class="input-field w-auto text-sm py-2 px-4" onchange="filterNotes()">
+                        <option value="all">Semua Waktu</option>
+                    </select>
+                </div>
+
+                <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <div id="emptyState" class="hidden text-center py-24 fade-in-up">
+                    <div class="w-24 h-24 rounded-full bg-purple-500/10 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </div>
+                    <p class="text-gray-300 font-display text-2xl mb-2">Belum ada catatan</p>
+                    <p class="text-gray-500">Mulai tulis catatan pertamamu</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- New Note Modal -->
+    <div id="newNoteModal" class="modal-overlay" onclick="closeModal(event, 'newNoteModal')">
+        <div class="modal-content glass-card p-8 w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="font-display text-3xl font-semibold">Catatan Baru</h3>
+                <button class="text-gray-500 hover:text-white transition-colors p-2" onclick="closeModalById('newNoteModal')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Judul</label>
+                    <input type="text" id="noteTitle" class="input-field text-xl" placeholder="Judul catatan...">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Tanggal</label>
+                    <input type="date" id="noteDate" class="input-field">
+                </div>
+                
+                <!-- Image Upload -->
+                <div>
+                    <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Foto (Opsional)</label>
+                    <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    <div id="uploadArea" class="border-2 border-dashed border-white/10 rounded-2xl p-8 text-center cursor-pointer hover:border-purple-500/50 transition-all" onclick="document.getElementById('imageInput').click()">
+                        <svg class="w-10 h-10 mx-auto mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <p class="text-gray-400 text-sm">Klik untuk menambahkan foto</p>
+                    </div>
+                    <div id="imagePreviewContainer" class="hidden relative mt-4">
+                        <img id="imagePreview" src="" alt="Preview" class="w-full max-h-64 object-cover rounded-xl">
+                        <button class="absolute top-2 right-2 bg-black/70 rounded-full p-2 text-white hover:bg-red-500 transition-colors" onclick="removeImage()">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-gray-500 mb-2 uppercase tracking-wider">Isi Catatan</label>
+                    <textarea id="noteContent" class="input-field min-h-[200px]" placeholder="Tulis ceritamu di sini..."></textarea>
+                </div>
+                
+                <div class="flex gap-4 pt-4">
+                    <button class="btn-secondary flex-1" onclick="closeModalById('newNoteModal')">Batal</button>
+                    <button class="btn-primary flex-1" onclick="saveNote()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Note Modal -->
+    <div id="viewNoteModal" class="modal-overlay" onclick="closeModal(event, 'viewNoteModal')">
+        <div class="modal-content glass-card p-8 w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <span id="viewDate" class="text-xs bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full"></span>
+                <button class="text-gray-500 hover:text-white transition-colors p-2" onclick="closeModalById('viewNoteModal')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div id="viewImageContainer" class="mb-6 hidden">
+                <img id="viewImage" src="" alt="" class="w-full max-h-[400px] object-cover rounded-2xl">
+            </div>
+            
+            <h3 id="viewTitle" class="font-display text-4xl font-bold mb-6"></h3>
+            <div id="viewContent" class="text-gray-300 leading-relaxed whitespace-pre-wrap text-lg"></div>
+            
+            <div id="viewActions" class="flex gap-4 pt-8 mt-8 border-t border-white/10">
+                <button class="btn-secondary flex-1" onclick="editCurrentNote()">Edit</button>
+                <button class="btn-secondary flex-1 text-red-400 hover:border-red-400" onclick="deleteCurrentNote()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal-overlay" onclick="closeModal(event, 'shareModal')">
+        <div class="modal-content glass-card p-8 w-full max-w-md mx-4 text-center">
+            <h3 class="font-display text-2xl font-semibold mb-4">Bagikan dengan Teman</h3>
+            <p class="text-gray-400 mb-6">Gunakan kode ini untuk mengakses catatan:</p>
+            <div class="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-6 mb-6">
+                <p class="font-mono text-2xl text-purple-300 tracking-wider">himasayang</p>
+            </div>
+            <button class="btn-primary w-full" onclick="copyShareCode()">Salin Kode</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 glass-card px-6 py-4 transform translate-x-[150%] transition-transform duration-500 z-[200] flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+            <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <span id="toastMessage">Berhasil</span>
+    </div>
+
+    <script>
+        // Config
+        const OWNER_USER = 'Damar21';
+        const OWNER_PASS = 'Damar.21';
+        const FRIEND_CODE = 'himasayang';
+        const STORAGE_KEY = 'notebooks_v3';
+        
+        // State
+        let notes = [];
+        let currentUser = null;
+        let currentNoteId = null;
+        let currentImage = null;
+
+        // Initialize
+        function init() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) notes = JSON.parse(stored).notes || [];
+            } catch (e) { notes = []; }
+            
+            if (notes.length === 0) {
+                notes = [{ 
+                    id: 'n1', 
+                    title: 'Selamat Datang', 
+                    content: 'Ini contoh catatan. Gunakan fitur Export/Import untuk memindahkan data antar perangkat.', 
+                    date: new Date().toISOString().split('T')[0], 
+                    image: null,
+                    created: Date.now() 
+                }];
+                saveData();
+            }
+
+            createStars();
+            
+            const savedSession = sessionStorage.getItem('session');
+            if (savedSession) {
+                currentUser = JSON.parse(savedSession);
+                showDashboard();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes }));
+        }
+
+        // Aurora & Stars
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 100; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.cssText = `
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    width: ${Math.random() * 2 + 1}px;
+                    height: ${Math.random() * 2 + 1}px;
+                    --duration: ${Math.random() * 3 + 2}s;
+                    --delay: ${Math.random() * 2}s;
+                `;
+                container.appendChild(s);
+            }
+        }
+
+        // Auth
+        function switchTab(t) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-tab="'+t+'"]').classList.add('active');
+            document.getElementById('ownerForm').classList.toggle('hidden', t !== 'owner');
+            document.getElementById('guestForm').classList.toggle('hidden', t !== 'guest');
+        }
+
+        function handleOwnerLogin() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value;
+            if (u === OWNER_USER && p === OWNER_PASS) {
+                currentUser = { type: 'owner', name: u };
+                sessionStorage.setItem('session', JSON.stringify(currentUser));
+                document.getElementById('loginError').classList.add('hidden');
+                showDashboard();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function handleGuestAccess() {
+            const code = document.getElementById('accessCode').value.trim();
+            if (code === FRIEND_CODE) {
+                currentUser = { type: 'guest', name: 'Teman' };
+                sessionStorage.setItem('session', JSON.stringify(currentUser));
+                document.getElementById('guestError').classList.add('hidden');
+                showDashboard();
+            } else {
+                document.getElementById('guestError').classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            sessionStorage.removeItem('session');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Dashboard
+        function showDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            const isOwner = currentUser.type === 'owner';
+            document.getElementById('ownerActions').style.display = isOwner ? 'flex' : 'none';
+            document.getElementById('userBadge').textContent = isOwner ? 'Owner' : 'Tamu';
+            
+            const h = new Date().getHours();
+            let g = 'Malam';
+            if (h < 12) g = 'Pagi';
+            else if (h < 15) g = 'Siang';
+            else if (h < 18) g = 'Sore';
+            document.getElementById('greeting').textContent = `Selamat ${g}, ${currentUser.name}`;
+            
+            renderNotes();
+            populateFilter();
+        }
+
+        function renderNotes(filtered) {
+            const grid = document.getElementById('notesGrid');
+            const empty = document.getElementById('emptyState');
+            const list = filtered || notes;
+            
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            
+            grid.innerHTML = list.sort((a, b) => new Date(b.date) - new Date(a.date)).map((n, i) => `
+                <div class="note-card fade-in-up" style="animation-delay:${i*0.05}s" onclick="viewNote('${n.id}')">
+                    ${n.image ? `<img src="${n.image}" alt="">` : ''}
+                    <div class="p-5">
+                        <div class="text-xs text-purple-400 mb-2">${fmtDate(n.date)}</div>
+                        <h4 class="font-display text-xl font-semibold mb-2">${esc(n.title)}</h4>
+                        <p class="text-gray-400 text-sm line-clamp-2">${esc(n.content)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateFilter() {
+            const sel = document.getElementById('filterMonth');
+            const months = [...new Set(notes.map(n => n.date.substring(0, 7)))].sort().reverse();
+            sel.innerHTML = '<option value="all">Semua Waktu</option>' + 
+                months.map(m => `<option value="${m}">${new Date(m+'-02').toLocaleDateString('id-ID', {month:'long', year:'numeric'})}</option>`).join('');
+        }
+
+        function filterNotes() {
+            const v = document.getElementById('filterMonth').value;
+            renderNotes(v === 'all' ? null : notes.filter(n => n.date.startsWith(v)));
+        }
+
+        // Notes CRUD
+        function openNewNoteModal() {
+            currentNoteId = null;
+            currentImage = null;
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+            document.getElementById('newNoteModal').classList.add('active');
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file || file.size > 2*1024*1024) { 
+                if(file) toast('Maksimal 2MB'); 
+                return; 
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                currentImage = ev.target.result;
+                document.getElementById('imagePreview').src = currentImage;
+                document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                document.getElementById('uploadArea').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage() {
+            currentImage = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+        }
+
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const date = document.getElementById('noteDate').value;
+            
+            if (!title || !content || !date) { toast('Lengkapi semua data'); return; }
+            if (currentNoteId) notes = notes.filter(n => n.id !== currentNoteId);
+            
+            notes.push({
+                id: currentNoteId || 'n' + Date.now(),
+                title, content, date,
+                image: currentImage,
+                created: Date.now()
+            });
+            
+            saveData();
+            closeModalById('newNoteModal');
+            renderNotes();
+            populateFilter();
+            toast('Catatan disimpan');
+        }
+
+        function viewNote(id) {
+            const n = notes.find(x => x.id === id);
+            if (!n) return;
+            currentNoteId = id;
+            
+            document.getElementById('viewTitle').textContent = n.title;
+            document.getElementById('viewContent').textContent = n.content;
+            document.getElementById('viewDate').textContent = fmtDateFull(n.date);
+            
+            const imgC = document.getElementById('viewImageContainer');
+            if (n.image) {
+                document.getElementById('viewImage').src = n.image;
+                imgC.classList.remove('hidden');
+            } else {
+                imgC.classList.add('hidden');
+            }
+            
+            document.getElementById('viewActions').style.display = currentUser.type === 'owner' ? 'flex' : 'none';
+            document.getElementById('viewNoteModal').classList.add('active');
+        }
+
+        function editCurrentNote() {
+            const n = notes.find(x => x.id === currentNoteId);
+            if(!n) return;
+            closeModalById('viewNoteModal');
+            
+            document.getElementById('noteTitle').value = n.title;
+            document.getElementById('noteContent').value = n.content;
+            document.getElementById('noteDate').value = n.date;
+            
+            if(n.image) {
+                currentImage = n.image;
+                document.getElementById('imagePreview').src = n.image;
+                document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                document.getElementById('uploadArea').classList.add('hidden');
+            } else {
+                removeImage();
+            }
+            
+            document.getElementById('newNoteModal').classList.add('active');
+        }
+
+        function deleteCurrentNote() {
+            if(!confirm('Hapus catatan ini?')) return;
+            notes = notes.filter(n => n.id !== currentNoteId);
+            saveData();
+            closeModalById('viewNoteModal');
+            renderNotes();
+            populateFilter();
+            toast('Catatan dihapus');
+        }
+
+        // Import/Export
+        function exportData() {
+            const blob = new Blob([JSON.stringify({notes}, null, 2)], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `notebooks_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            toast('Data diekspor');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if(data.notes && Array.isArray(data.notes)) {
+                        const existing = new Set(notes.map(n => n.id));
+                        data.notes.forEach(n => { if(!existing.has(n.id)) notes.push(n); });
+                        saveData();
+                        renderNotes();
+                        populateFilter();
+                        toast('Data diimpor');
+                    }
+                } catch(err) { toast('File error'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // Utils
+        function openShareModal() { document.getElementById('shareModal').classList.add('active'); }
+        function copyShareCode() { 
+            navigator.clipboard.writeText(FRIEND_CODE).then(() => toast('Kode disalin')); 
+        }
+
+        function closeModal(e, id) { if(e.target.classList.contains('modal-overlay')) closeModalById(id); }
+        function closeModalById(id) { document.getElementById(id).classList.remove('active'); }
+
+        function fmtDate(d) { return new Date(d).toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}); }
+        function fmtDateFull(d) { return new Date(d).toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}); }
+        function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            t.style.transform = 'translateX(0)';
+            setTimeout(() => t.style.transform = 'translateX(150%)', 3000);
+        }
+
+        // Start
+        document.addEventListener('keydown', e => {
+            if(e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+        });
+        
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
